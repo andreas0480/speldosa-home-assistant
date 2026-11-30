@@ -29,13 +29,15 @@
           "resume_window_min": "Kom ihåg var det var i",
           "start_volume": "Startvolym",
           "solo": "Spela bara på den här högtalaren",
-          "music_account": "Musikkonto"
+          "music_account": "Musikkonto",
+          "near_end_min": "Räkna som hört de sista"
         },
         "data_description": {
           "resume_window_min": "En bricka som läggs tillbaka inom den här tiden fortsätter där den slutade, oavsett hur brickan är inställd att spela.",
           "start_volume": "Volymen när ett nytt album, en låt eller en saga börjar. 0 låter volymen vara.",
           "solo": "Tar först ut högtalaren ur en högtalargrupp, så att speldosan bara spelar i sitt eget rum.",
-          "music_account": "Har Music Assistant två konton för samma musiktjänst (till exempel två medlemmar i ett Spotify-familjeabonnemang), välj det som den här speldosan spelar via, så kan två speldosor spela samtidigt. Brickorna är gemensamma: alla brickor spelar på alla speldosor."
+          "music_account": "Har Music Assistant två konton för samma musiktjänst (till exempel två medlemmar i ett Spotify-familjeabonnemang), välj det som den här speldosan spelar via, så kan två speldosor spela samtidigt. Brickorna är gemensamma: alla brickor spelar på alla speldosor.",
+          "near_end_min": "Läggs brickan tillbaka med mindre än så kvar räknas avsnittet som hört och nästa avsnitt börjar; albumets sista spår räknas alltid. Det som inte är en serie börjar om från början."
         }
       }
     },

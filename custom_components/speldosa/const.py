@@ -12,6 +12,9 @@ MANUFACTURER = "anjobe"
 CONF_DEVICE_ID = "device_id"
 CONF_PLAYER = "player"
 CONF_RESUME_WINDOW = "resume_window_min"
+# A saved place less than this many minutes from the end counts as heard when the tag comes back.
+CONF_NEAR_END = "near_end_min"
+DEFAULT_NEAR_END_MIN = 3
 DEFAULT_RESUME_WINDOW_MIN = 15
 # Start volume in percent when a new piece starts (0: leave the volume alone), and whether to leave a group.
 CONF_START_VOLUME = "start_volume"

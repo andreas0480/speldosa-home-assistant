@@ -57,6 +57,10 @@ class Position:
     item_uri: str | None
     elapsed: int
     at: float
+    # Which queue item of how many, and that item's length: to tell a place near the end (0.4.1).
+    item_index: int | None = None
+    item_count: int | None = None
+    item_duration: int | None = None
 
 
 # Episode numbers in Spotify album titles: "035/Im Wilden Westen", "Folge 91: Gefahr ...", "Folge 12 - ...".

@@ -46,6 +46,7 @@ class BoxController:
         player: str,
         store: TagStore,
         resume_window_s: float,
+        near_end_s: float = 180,
         translate: Translator,
         start_volume: float | None = None,
         solo: bool = True,
@@ -62,6 +63,7 @@ class BoxController:
         self.player = player
         self.store = store
         self.resume_window_s = resume_window_s
+        self.near_end_s = near_end_s
         self.start_volume = start_volume
         self.solo = solo
         # Music Assistant provider instance this box plays through (None: as each tag was linked)
@@ -199,6 +201,7 @@ class BoxController:
             self.player_state(),
             time.time(),
             resume_window=self.resume_window_s,
+            near_end_s=self.near_end_s,
             player_content=self.player_content(),
         )
         self.state = decision.state

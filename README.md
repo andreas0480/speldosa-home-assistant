@@ -33,7 +33,9 @@ In short, with Home Assistant 2026.10 or later, HACS and Music Assistant already
 | A random or the next episode | Podcasts |
 
 A tag lifted and put back within 15 minutes always continues. A series album lifted halfway continues from that
-spot later, however much later, and the tag moves on only when the album has been heard to the end. The page
+spot later, however much later, and the tag moves on only when the album has been heard to the end. Lifted near
+the end (the album's last track, or less than 3 minutes left of a single piece), it counts as heard and the next
+album starts. Version history: [CHANGELOG.md](CHANGELOG.md). The page
 lists an artist's albums so you can choose which count as episodes; specials such as advent calendars are left out
 by default.
 

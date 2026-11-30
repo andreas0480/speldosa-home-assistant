@@ -104,13 +104,18 @@ du vill.
 Lyfts brickan mitt i ett album fortsätter det där när brickan kommer tillbaka, hur länge det än dröjer. Brickan går
 vidare till ett nytt album först när albumet har hörts till slutet.
 
+Lyfts brickan nära slutet räknas albumet som hört: brickan går vidare till nästa album i stället för att spela de
+sista minuterna igen. Nära slutet betyder albumets sista spår, eller mindre än 3 minuter kvar av en ljudbok, ett
+poddavsnitt eller en låt. Är bara ett album valt börjar det om från början. Album, spellistor och ljudböcker som
+inte är en serie börjar om från början. De 3 minuterna ställs in per speldosa (nedan).
+
 ## Lyfta och lägga tillbaka
 
 - Lyft brickan: musiken pausar.
 - Lägg tillbaka den inom 15 minuter: det fortsätter där det var, oavsett hur brickan är inställd.
 - Efter det bestämmer brickans val, som i tabellen ovan.
 
-De 15 minuterna, startvolymen (40 %), om speldosan först ska lämna en högtalargrupp och musikkontot (nedan)
+De 15 minuterna, tiden för nära slutet (3 minuter), startvolymen (40 %), om speldosan först ska lämna en högtalargrupp och musikkontot (nedan)
 ställs in per speldosa under Inställningar, Enheter och tjänster, Speldosa, **Konfigurera**.
 
 ## Två speldosor som spelar samtidigt

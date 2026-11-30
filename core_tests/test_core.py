@@ -404,6 +404,95 @@ def test_position_from_queue():
     assert position_from_queue({"elapsed_time": 0, "current_item": None}, 0) is None
 
 
+def test_position_from_queue_keeps_track_number_and_length():
+    q = {"elapsed_time": 21, "items": 14, "current_index": 13,
+         "current_item": {"duration": 56, "media_item": {"uri": "spotify://track/outro"}}}
+    assert position_from_queue(q, 5.0) == Position("spotify://track/outro", 21, 5.0, 13, 14, 56)
+
+
+# Near the end (decided 2026-11-30) ----------------------------------------------
+
+
+def _pos(index, count, elapsed=10, duration=None):
+    return Position("spotify://track/t", elapsed, 0, item_index=index, item_count=count, item_duration=duration)
+
+
+@pytest.mark.parametrize(
+    ("position", "expected"),
+    [
+        (_pos(13, 14, 21, 56), True),  # the TKKG outro: last track of the album
+        (_pos(12, 14, 10, 900), False),  # second to last track: the rest of the album is not known
+        (_pos(0, 1, 3500, 3600), True),  # audiobook in one item, 100 s left
+        (_pos(0, 1, 3000, 3600), False),  # 10 minutes left
+        (_pos(0, 1, 50, None), False),  # length unknown
+        (Position("spotify://track/t", 50, 0), False),  # saved before 0.4.1
+        (None, False),
+    ],
+)
+def test_near_end(position, expected):
+    from custom_components.speldosa.core.playback import near_end
+
+    assert near_end(position, 180) is expected
+
+
+def test_series_place_near_end_goes_to_the_next_album():
+    """The TKKG case of 2026-11-30: the saved place was in the episode's outro. The tag now counts the episode as
+    heard and starts the next one from its beginning."""
+    t = series(PlayMode.NEXT_ALBUM, n=3)
+    run(t, on_placed(t, "U1", BoxState(), "idle", 0))
+    assert t.current == "spotify://album/e1"
+    t.position = _pos(13, 14, 21, 56)
+    d = run(t, on_placed(t, "U1", BoxState(), "idle", 10_000))
+    assert kinds(d) == ["heard", "series_started", "play", "status"]
+    play = d.actions[2]
+    assert play.uri == "spotify://album/e2" and play.start_item is None and play.fresh
+
+
+def test_series_near_end_within_window_does_not_resume_the_outro():
+    t = series(PlayMode.NEXT_ALBUM, n=3)
+    run(t, on_placed(t, "U1", BoxState(), "idle", 0))
+    t.position = _pos(13, 14, 30, 56)
+    state = BoxState(paused_uid="U1", lifted_at=100, paused_content="spotify://track/t")
+    d = on_placed(t, "U1", state, "paused", 160, player_content="spotify://track/t")
+    assert "resume" not in kinds(d) and d.actions[0].kind == "heard"
+
+
+def test_series_with_one_album_near_end_starts_it_again():
+    t = series(PlayMode.NEXT_ALBUM, n=1)
+    run(t, on_placed(t, "U1", BoxState(), "idle", 0))
+    t.position = _pos(5, 6, 10, 60)
+    d = run(t, on_placed(t, "U1", BoxState(), "idle", 10_000))
+    play = next(a for a in d.actions if a.kind == "play")
+    assert play.uri == "spotify://album/e1" and play.start_item is None
+
+
+def test_audiobook_near_end_starts_from_the_beginning():
+    t = tag(media_type="audiobook", mode=PlayMode.RESUME, position=_pos(0, 1, 3550, 3600))
+    d = on_placed(t, "U1", BoxState(), "idle", 0)
+    assert kinds(d) == ["heard", "play", "status"]
+    assert d.actions[1].start_item is None and not any(a.kind == "seek" for a in d.actions)
+
+
+def test_playlist_in_its_last_track_starts_again():
+    t = tag(mode=PlayMode.RESUME, position=_pos(19, 20, 100, 240))
+    d = on_placed(t, "U1", BoxState(), "idle", 0)
+    assert kinds(d) == ["heard", "play", "status"] and d.actions[1].start_item is None
+
+
+def test_place_far_from_the_end_still_continues():
+    t = series(PlayMode.NEXT_ALBUM, n=3)
+    run(t, on_placed(t, "U1", BoxState(), "idle", 0))
+    t.position = _pos(4, 14, 312, 900)
+    d = on_placed(t, "U1", BoxState(), "idle", 10_000)
+    assert kinds(d) == ["play", "seek", "status"] and d.actions[0].uri == "spotify://album/e1"
+
+
+def test_near_end_threshold_is_a_setting():
+    t = tag(media_type="audiobook", mode=PlayMode.RESUME, position=_pos(0, 1, 3000, 3600))
+    assert kinds(on_placed(t, "U1", BoxState(), "idle", 0, near_end_s=180))[0] == "play"
+    assert kinds(on_placed(t, "U1", BoxState(), "idle", 0, near_end_s=900))[0] == "heard"
+
+
 # Search ------------------------------------------------------------------------
 
 

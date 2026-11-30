@@ -7,7 +7,7 @@ player's state and the time, and carries out the returned actions in order.
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .models import RANDOM_SERIES_MODES, SERIES_MODES, Tag, PlayMode, Position, number_order
 
@@ -21,6 +21,27 @@ STATUS_UNKNOWN_TAG = "unknown_tag"
 
 # Heard to the end: the player stopped at the last queue item within this many seconds of its end.
 END_TOLERANCE_S = 20
+
+# A saved place this close to the end counts as heard when the tag comes back (decided 2026-11-30, after a
+# TKKG tag resumed only the outro of an episode). A box setting; this is the default.
+DEFAULT_NEAR_END_S = 3 * 60
+
+
+def near_end(position: Position | None, near_end_s: float = DEFAULT_NEAR_END_S) -> bool:
+    """Whether a saved place is so close to the end that the piece counts as heard.
+
+    Near the end means the place is in the last track of an album or playlist, or, for a piece in one item (an
+    audiobook, a podcast episode, a song), less than near_end_s is left. Only the current track's length is
+    known, so "less than near_end_s left" cannot be told for an album before its last track. A place saved
+    before 0.4.1 has no track numbers and never counts.
+    """
+    if position is None or position.item_count is None or position.item_index is None:
+        return False
+    if position.item_count > 1:
+        return position.item_index >= position.item_count - 1
+    if not position.item_duration:
+        return False
+    return position.item_duration - position.elapsed <= near_end_s
 
 
 @dataclass(frozen=True)
@@ -118,6 +139,7 @@ def on_placed(
     resume_window: float = DEFAULT_RESUME_WINDOW_S,
     rng: random.Random | None = None,
     player_content: str | None = None,
+    near_end_s: float = DEFAULT_NEAR_END_S,
 ) -> Decision:
     """A tag was put on the box.
 
@@ -131,6 +153,14 @@ def on_placed(
         )
     new_state = BoxState(active_uid=uid)
     playing = [Action("status", status=STATUS_PLAYING)]
+    if near_end(tag.position, near_end_s):
+        # Lifted near the end: count it as heard and go on, instead of playing the last minutes (an outro).
+        # A series goes to its next album or episode; anything else starts again from the beginning.
+        heard = replace(tag, episodes=list(tag.episodes), order=list(tag.order))
+        apply_heard(heard)
+        decision = on_placed(heard, uid, BoxState(), player_state, now, rng=rng, near_end_s=near_end_s)
+        decision.actions.insert(0, Action("heard", uid=uid))
+        return decision
     if _within_window(state, uid, now, resume_window):
         untouched = state.paused_content is not None and player_content == state.paused_content
         if player_state == "paused" and untouched:
@@ -224,4 +254,14 @@ def position_from_queue(queue: dict | None, now: float) -> Position | None:
     item_uri = media_item.get("uri")
     if not item_uri and not elapsed:
         return None
-    return Position(item_uri=item_uri, elapsed=elapsed, at=now)
+    index = queue.get("current_index")
+    count = queue.get("items")
+    duration = item.get("duration")
+    return Position(
+        item_uri=item_uri,
+        elapsed=elapsed,
+        at=now,
+        item_index=int(index) if index is not None else None,
+        item_count=int(count) if count else None,
+        item_duration=int(duration) if duration else None,
+    )

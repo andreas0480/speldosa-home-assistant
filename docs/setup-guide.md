@@ -100,13 +100,18 @@ unticked, and when most albums carry an episode number, only numbered ones are t
 Lifted halfway through, an album continues from that spot when the tag comes back, however much later. The tag
 moves on to a new album only when the album has been heard to the end.
 
+Lifted near the end, the album counts as heard: the tag goes on to the next album instead of playing the last
+minutes again. Near the end means the album's last track, or less than 3 minutes left of an audiobook, a podcast
+episode or a song. With only one album chosen, that album starts again from the beginning. Albums, playlists and
+audiobooks that are not a series start again from the beginning. The 3 minutes are a box setting (below).
+
 ## Lifting and putting back
 
 - Lift the tag: the music pauses.
 - Put it back within 15 minutes: it continues where it was, whatever the tag's choice.
 - After that the tag's choice decides, as in the table above.
 
-The 15 minutes, the start volume (40 %), whether the box leaves a speaker group first and the music account
+The 15 minutes, the near-the-end time (3 minutes), the start volume (40 %), whether the box leaves a speaker group first and the music account
 (below) are set per box under Settings, Devices and services, Speldosa, **Configure**.
 
 ## Two boxes playing at the same time

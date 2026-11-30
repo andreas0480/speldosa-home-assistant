@@ -32,9 +32,11 @@ from .const import (
     CONF_ACCOUNT,
     CONF_DEVICE_ID,
     CONF_PLAYER,
+    CONF_NEAR_END,
     CONF_RESUME_WINDOW,
     CONF_SOLO,
     CONF_START_VOLUME,
+    DEFAULT_NEAR_END_MIN,
     DEFAULT_RESUME_WINDOW_MIN,
     DEFAULT_SOLO,
     DEFAULT_START_VOLUME,
@@ -110,6 +112,7 @@ class SpeldosaOptionsFlow(OptionsFlow):
                     data={
                         CONF_PLAYER: user_input[CONF_PLAYER],
                         CONF_RESUME_WINDOW: int(user_input[CONF_RESUME_WINDOW]),
+                        CONF_NEAR_END: int(user_input[CONF_NEAR_END]),
                         CONF_START_VOLUME: int(user_input[CONF_START_VOLUME]),
                         CONF_SOLO: bool(user_input[CONF_SOLO]),
                         CONF_ACCOUNT: user_input.get(CONF_ACCOUNT, options_account),
@@ -125,6 +128,11 @@ class SpeldosaOptionsFlow(OptionsFlow):
                     NumberSelectorConfig(
                         min=0, max=240, step=1, unit_of_measurement="min", mode=NumberSelectorMode.BOX
                     )
+                ),
+                vol.Required(
+                    CONF_NEAR_END, default=options.get(CONF_NEAR_END, DEFAULT_NEAR_END_MIN)
+                ): NumberSelector(
+                    NumberSelectorConfig(min=0, max=30, step=1, unit_of_measurement="min", mode=NumberSelectorMode.BOX)
                 ),
                 vol.Required(
                     CONF_START_VOLUME, default=options.get(CONF_START_VOLUME, DEFAULT_START_VOLUME)

@@ -29,13 +29,15 @@
           "resume_window_min": "Keep the place for",
           "start_volume": "Start volume",
           "solo": "Play only on this speaker",
-          "music_account": "Music account"
+          "music_account": "Music account",
+          "near_end_min": "Count as heard in the last"
         },
         "data_description": {
           "resume_window_min": "A tag put back within this time continues where it stopped, whatever its play mode.",
           "start_volume": "Volume when a new album, song or story starts. 0 leaves the volume as it is.",
           "solo": "Takes the speaker out of a speaker group first, so the box plays only in its own room.",
-          "music_account": "With two accounts of a music service in Music Assistant (for example two Spotify family members), pick the one this box plays through, so two boxes can play at the same time. Tags stay shared: any tag plays on any box."
+          "music_account": "With two accounts of a music service in Music Assistant (for example two Spotify family members), pick the one this box plays through, so two boxes can play at the same time. Tags stay shared: any tag plays on any box.",
+          "near_end_min": "A tag put back with less than this left counts the episode as heard and goes on to the next one; the last track of an album always counts. Anything that is not a series starts again from the beginning."
         }
       }
     },

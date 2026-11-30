@@ -306,6 +306,36 @@ async def test_paused_album_continues_the_next_day(hass: HomeAssistant, box, pla
     assert len(services.named("media_player", "volume_set")) == volume_calls  # no volume change on continue
 
 
+async def test_lifted_in_the_outro_goes_to_the_next_episode(hass: HomeAssistant, box, player, services) -> None:
+    """The house test of 2026-11-30: TKKG lifted in the episode's last track (the outro), put back the next day,
+    played only the outro. Now the episode counts as heard and the next one starts from its beginning."""
+    await _setup(hass, box)
+    _store(hass).set(_series_tag(PlayMode.NEXT_ALBUM))
+    await _place(hass, "D")
+    assert _store(hass).get("D").current == "spotify://album/e1"
+    services.queue = {"elapsed_time": 21, "items": 14, "current_index": 13,
+                      "current_item": {"duration": 56, "media_item": {"uri": "spotify://track/outro"}}}
+    await _place(hass, "none")
+    tag = _store(hass).get("D")
+    assert (tag.position.item_index, tag.position.item_count, tag.position.item_duration) == (13, 14, 56)
+    controller = next(iter(hass.data[DOMAIN].controllers.values()))
+    controller.state = controller.state.__class__(paused_uid="D", lifted_at=0)  # the next day
+    services.set_player("idle")
+    await _place(hass, "D")
+    await hass.async_block_till_done()
+    play = services.named("music_assistant", "play_media")[-1]
+    assert play["media_id"] == "spotify://album/e2" and "start_item" not in play
+    tag = _store(hass).get("D")
+    assert tag.heard == 1 and tag.current == "spotify://album/e2" and tag.position is None
+
+
+async def test_near_end_option(hass: HomeAssistant, box, player, services) -> None:
+    from custom_components.speldosa.const import CONF_NEAR_END
+
+    entry = await _setup(hass, box, {CONF_PLAYER: PLAYER, CONF_NEAR_END: 10})
+    assert hass.data[DOMAIN].controllers[entry.entry_id].near_end_s == 600
+
+
 async def test_episodes_command_suggests_and_link_keeps_choice(
     hass: HomeAssistant, hass_ws_client, box, player, services
 ) -> None:
